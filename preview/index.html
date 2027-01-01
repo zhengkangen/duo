@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>小A · 界面预览</title>
+<style>
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; margin:0; padding:0; }
+  html, body { height:100%; }
+  body { font:16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  svg { display:block; }
+  button { font:inherit; border:0; background:none; color:inherit; cursor:pointer; }
+
+  /* ---------- 预览用的风格切换条 ---------- */
+  .switch { position:fixed; z-index:50; top:calc(env(safe-area-inset-top) + 6px); left:50%; transform:translateX(-50%); display:flex; gap:2px;
+            background:rgba(0,0,0,.72); border-radius:999px; padding:3px; }
+  .switch button { color:#fff; font-size:13px; padding:5px 12px; border-radius:999px; opacity:.75; }
+  .switch button.on { background:#fff; color:#000; opacity:1; }
+
+  /* ---------- 共用骨架 ---------- */
+  #root { min-height:100vh; }
+  .app { min-height:100vh; padding:calc(env(safe-area-inset-top) + 48px) 16px calc(env(safe-area-inset-bottom) + 96px); }
+  .screen { display:none; } .screen.on { display:block; }
+  .tabs { position:fixed; left:0; right:0; bottom:0; display:flex; padding:6px 8px calc(env(safe-area-inset-bottom) + 6px); z-index:40; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); }
+  .tabs button { flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:11px; padding:4px 0; }
+  .tabs svg { width:26px; height:26px; }
+  .date { font-size:14px; }
+  .days { margin:2px 0 10px; }
+  .days b { font-variant-numeric:tabular-nums; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip { font-size:13px; padding:5px 10px; border-radius:999px; }
+  .card { padding:14px 16px; margin-bottom:12px; }
+  .card h3 { font-size:13px; font-weight:600; margin-bottom:6px; }
+  .q { font-size:19px; font-weight:600; line-height:1.35; margin-bottom:10px; }
+  .qrow { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:14px; }
+  .btn { font-size:15px; padding:8px 16px; border-radius:999px; }
+  .pokes { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; }
+  .pokes button { font-size:14px; padding:10px 0; }
+  .feed li { list-style:none; display:flex; gap:10px; padding:9px 0; font-size:15px; }
+  .feed .t { margin-left:auto; font-size:12px; white-space:nowrap; }
+  .dot { width:8px; height:8px; border-radius:50%; margin-top:8px; flex:none; }
+  .seg { display:flex; padding:2px; border-radius:9px; margin-bottom:12px; }
+  .seg button { flex:1; font-size:14px; padding:6px 0; border-radius:7px; }
+  .add { display:flex; align-items:center; gap:10px; padding:11px 14px; margin-bottom:12px; font-size:15px; }
+  .items li { list-style:none; display:flex; align-items:center; gap:12px; padding:11px 0; }
+  .items li + li { border-top:1px solid var(--line); }
+  .box { width:22px; height:22px; border-radius:50%; border:2px solid var(--line2); flex:none; display:grid; place-items:center; }
+  .done .box { background:var(--ok); border-color:var(--ok); }
+  .done .box::after { content:''; width:9px; height:5px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
+  .done .it { text-decoration:line-through; opacity:.55; }
+  .who { font-size:12px; margin-left:auto; white-space:nowrap; }
+  .fold { font-size:14px; padding-top:8px; }
+  .entry { padding:14px 16px; margin-bottom:12px; }
+  .entry .hd { display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px; }
+  .entry p { font-size:16px; }
+  .pics { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin-top:10px; }
+  .pics i { aspect-ratio:1; border-radius:8px; display:block; }
+  .day { display:flex; align-items:center; gap:14px; padding:11px 0; }
+  .day + .day { border-top:1px solid var(--line); }
+  .day .n { width:56px; text-align:center; flex:none; }
+  .day .n b { display:block; font-size:24px; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .day .n span { font-size:11px; }
+  .day .tx { flex:1; }
+  .day .tx small { display:block; font-size:12px; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; margin-left:6px; vertical-align:2px; }
+  .sec { font-size:13px; font-weight:600; margin:18px 4px 8px; }
+  .title { font-size:28px; font-weight:700; margin:0 4px 12px; }
+  .hero { display:none; }
+
+  /* ---------- A：iPhone 原生（和今日清单一致） ---------- */
+  .A { --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --sub:#8e8e93; --line:#e5e5ea; --line2:#c7c7cc; --accent:#ff6b4a; --ok:#34c759; background:var(--bg); color:var(--text); }
+  .A .date, .A .feed .t, .A .who, .A .entry .hd, .A .day small, .A .day .n span, .A .sec, .A .card h3, .A .fold { color:var(--sub); }
+  .A .days { font-size:34px; font-weight:700; } .A .days b { color:var(--accent); }
+  .A .chip { background:var(--card); }
+  .A .card, .A .entry, .A .add, .A .list { background:var(--card); border-radius:14px; }
+  .A .list { padding:2px 16px 10px; }
+  .A .btn { background:var(--accent); color:#fff; }
+  .A .pokes button { background:var(--bg); border-radius:10px; color:var(--accent); font-weight:500; }
+  .A .dot { background:var(--accent); }
+  .A .seg { background:#e3e3e8; } .A .seg .on { background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.12); font-weight:600; }
+  .A .add { color:var(--sub); } .A .add svg { color:var(--accent); }
+  .A .tag { background:#fff0eb; color:var(--accent); }
+  .A .day .n b { color:var(--accent); }
+  .A .tabs { background:rgba(249,249,249,.82); border-top:1px solid var(--line); color:#999; }
+  .A .tabs .on { color:var(--accent); }
+
+  /* ---------- B：暖色手账 ---------- */
+  .B { --bg:#f5efe3; --card:#fffaf1; --text:#2e2823; --sub:#8a7e70; --line:#e6dccb; --line2:#c9bba5; --accent:#b8553b; --ok:#6f8f5a; background:var(--bg); color:var(--text);
+       background-image:radial-gradient(rgba(120,90,50,.05) 1px, transparent 1px); background-size:6px 6px; }
+  .B .date, .B .feed .t, .B .who, .B .entry .hd, .B .day small, .B .day .n span, .B .card h3, .B .fold { color:var(--sub); }
+  .B .days, .B .q, .B .title, .B .day .n b, .B .sec { font-family:ui-serif, "New York", "Songti SC", "Noto Serif CJK SC", serif; }
+  .B .days { font-size:30px; font-weight:600; } .B .days b { font-size:44px; color:var(--accent); font-weight:600; }
+  .B .chip { border:1px solid var(--line2); color:var(--text); }
+  .B .card, .B .entry, .B .add, .B .list { background:var(--card); border:1px solid var(--line); border-radius:6px; }
+  .B .list { padding:2px 16px 10px; }
+  .B .card h3 { font-weight:500; letter-spacing:0; }
+  .B .q { font-weight:600; }
+  .B .btn { background:var(--text); color:var(--card); border-radius:4px; }
+  .B .pokes button { border:1px solid var(--line2); border-radius:4px; }
+  .B .dot { background:var(--accent); border-radius:1px; transform:rotate(45deg); width:7px; height:7px; }
+  .B .seg { border-bottom:1px solid var(--line2); border-radius:0; padding:0; }
+  .B .seg button { border-radius:0; padding:8px 0; color:var(--sub); } .B .seg .on { color:var(--text); font-weight:600; box-shadow:inset 0 -2px 0 var(--accent); }
+  .B .add { color:var(--sub); border-style:dashed; }
+  .B .tag { border:1px solid var(--accent); color:var(--accent); }
+  .B .sec { font-size:17px; font-weight:600; color:var(--text); }
+  .B .day .n b { color:var(--accent); font-weight:600; }
+  .B .title { font-weight:600; }
+  .B .pics i { border-radius:2px; box-shadow:0 0 0 4px #fff, 0 1px 4px 4px rgba(0,0,0,.08); margin:4px; }
+  .B .tabs { background:rgba(245,239,227,.85); border-top:1px solid var(--line); color:var(--sub); }
+  .B .tabs .on { color:var(--accent); }
+
+  /* ---------- C：合照做首页 ---------- */
+  .C { --bg:#faf7f5; --card:#fff; --text:#221c1a; --sub:#8f8580; --line:#eee7e3; --line2:#d6ccc6; --accent:#d9534f; --ok:#3aa76d; background:var(--bg); color:var(--text); }
+  .C .date, .C .feed .t, .C .who, .C .entry .hd, .C .day small, .C .day .n span, .C .sec, .C .card h3, .C .fold { color:var(--sub); }
+  .C .hero { display:block; position:relative; margin:calc(-1 * (env(safe-area-inset-top) + 48px)) -16px 0; height:56vh; min-height:360px;
+             background:linear-gradient(170deg, #f4cfae 0%, #e39b82 38%, #a8695a 70%, #4d3a33 100%); color:#fff; }
+  .C .hero .ph { position:absolute; top:40%; left:0; right:0; text-align:center; font-size:13px; opacity:.75; }
+  .C .hero .ov { position:absolute; left:20px; right:20px; bottom:44px; }
+  .C .hero .date { color:rgba(255,255,255,.85); }
+  .C .hero .days { margin:2px 0 12px; display:flex; align-items:baseline; gap:6px; } .C .hero .days small { font-size:15px; opacity:.9; }
+  .C .hero .days b { font-size:68px; line-height:1; font-weight:800; } .C .hero .days em { font-style:normal; font-size:20px; font-weight:600; }
+  .C .hero .chip { background:rgba(255,255,255,.22); color:#fff; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); }
+  .C .home-top { display:none; }
+  .C .sheet { position:relative; margin:-28px -16px 0; padding:20px 16px 0; background:var(--bg); border-radius:22px 22px 0 0; }
+  .C .card, .C .entry, .C .add, .C .list { background:var(--card); border-radius:18px; box-shadow:0 1px 2px rgba(60,30,20,.05); }
+  .C .list { padding:2px 16px 10px; }
+  .C .btn { background:var(--accent); color:#fff; }
+  .C .pokes button { background:#fbeeed; color:var(--accent); border-radius:14px; font-weight:600; }
+  .C .dot { background:var(--accent); }
+  .C .seg { background:#f0e9e5; border-radius:12px; } .C .seg button { border-radius:10px; } .C .seg .on { background:#fff; font-weight:600; }
+  .C .add { color:var(--sub); } .C .add svg { color:var(--accent); }
+  .C .tag { background:#fbeeed; color:var(--accent); }
+  .C .day .n b { color:var(--accent); font-weight:800; }
+  .C .title { font-weight:800; }
+  .C .tabs { background:rgba(255,255,255,.82); border-top:1px solid var(--line); color:#b3a9a4; }
+  .C .tabs .on { color:var(--accent); }
+  .C .app { } .C .screen:not(#s-home) { padding-top:0; }
+</style>
+</head>
+<body>
+<div class="switch" id="switch">
+  <button data-t="A" class="on">A 原生</button><button data-t="B">B 手账</button><button data-t="C">C 合照</button>
+</div>
+
+<div id="root" class="A">
+<div class="app">
+
+  <!-- 首页 -->
+  <section class="screen on" id="s-home">
+    <div class="hero">
+      <div class="ph">这里放你们的合照（只存在手机上，不上传）</div>
+      <div class="ov">
+        <div class="date">1月1日 周五</div>
+        <div class="days"><small>在一起</small><b>812</b><em>天</em></div>
+        <div class="chips"><span class="chip">TA 的生日 · 23 天</span><span class="chip">纪念日 · 41 天</span></div>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="home-top">
+        <div class="date">1月1日 周五</div>
+        <div class="days">在一起第 <b>812</b> 天</div>
+        <div class="chips"><span class="chip">TA 的生日 · 23 天</span><span class="chip">纪念日 · 41 天</span></div>
+      </div>
+      <div class="card">
+        <h3>今天的默契题</h3>
+        <div class="q">明天突然多放一天假，你最想怎么过？</div>
+        <div class="qrow"><span>你答了 · 等 TA</span><button class="btn">提醒 TA</button></div>
+      </div>
+      <div class="card">
+        <h3>戳一下 TA</h3>
+        <div class="pokes"><button>想你了</button><button>到家了</button><button>在忙</button><button>晚安</button></div>
+      </div>
+      <div class="card">
+        <h3>最近</h3>
+        <ul class="feed">
+          <li><span class="dot"></span>TA 勾掉了「牛奶」<span class="t">10 分钟前</span></li>
+          <li><span class="dot"></span>TA 记了一条：周末的展<span class="t">2 小时前</span></li>
+          <li><span class="dot"></span>你加了提醒：交房租<span class="t">昨天</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 清单 -->
+  <section class="screen" id="s-list">
+    <div class="title">清单</div>
+    <div class="seg"><button class="on">购物</button><button>想去</button><button>想吃</button><button>想看</button></div>
+    <div class="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加到购物清单</div>
+    <div class="list">
+      <ul class="items">
+        <li><span class="box"></span><span class="it">洗衣液</span><span class="who">你 · 今天</span></li>
+        <li><span class="box"></span><span class="it">鸡蛋 一盒</span><span class="who">TA · 今天</span></li>
+        <li><span class="box"></span><span class="it">猫砂</span><span class="who">TA · 昨天</span></li>
+        <li class="done"><span class="box"></span><span class="it">牛奶</span><span class="who">TA 勾的</span></li>
+        <li class="done"><span class="box"></span><span class="it">面包</span><span class="who">你勾的</span></li>
+      </ul>
+      <div class="fold">已完成的（12）</div>
+    </div>
+  </section>
+
+  <!-- 一起记 -->
+  <section class="screen" id="s-note">
+    <div class="title">一起记</div>
+    <div class="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>记点什么，可以配照片</div>
+    <div class="entry">
+      <div class="hd"><span>TA</span><span>今天 14:20</span></div>
+      <p>周末去看那个展吧，听说最后一周了。</p>
+    </div>
+    <div class="entry">
+      <div class="hd"><span>你</span><span>12月28日</span></div>
+      <p>第一次一起包饺子，形状各异，味道不错。</p>
+      <div class="pics"><i style="background:linear-gradient(135deg,#f1d2b6,#d99e7e)"></i><i style="background:linear-gradient(135deg,#e7c9a0,#b98b5e)"></i><i style="background:linear-gradient(135deg,#d8b8a8,#9c6f61)"></i></div>
+    </div>
+    <div class="entry">
+      <div class="hd"><span>TA</span><span>12月24日</span></div>
+      <p>平安夜，外滩人太多了，还是回家吃火锅。</p>
+    </div>
+  </section>
+
+  <!-- 日子 -->
+  <section class="screen" id="s-days">
+    <div class="title">日子</div>
+    <div class="sec">纪念日</div>
+    <div class="list">
+      <div class="day"><div class="n"><b>23</b><span>天后</span></div><div class="tx">TA 的生日<span class="tag">农历</span><small>正月廿四 · 今年是 1月24日</small></div></div>
+      <div class="day"><div class="n"><b>41</b><span>天后</span></div><div class="tx">在一起纪念日<small>2月11日 · 第 3 年</small></div></div>
+      <div class="day"><div class="n"><b>97</b><span>天后</span></div><div class="tx">你的生日<small>4月8日</small></div></div>
+    </div>
+    <div class="sec">提醒</div>
+    <div class="list">
+      <div class="day"><div class="n"><b>4</b><span>天后</span></div><div class="tx">交房租<small>每月 5 号 9:00 · 两个人</small></div></div>
+      <div class="day"><div class="n"><b>8</b><span>天后</span></div><div class="tx">体检<small>1月9日 周六 10:00 · 只提醒你</small></div></div>
+    </div>
+    <div class="add" style="margin-top:12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>加一个日子或提醒</div>
+  </section>
+
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-s="s-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg>首页</button>
+  <button data-s="s-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>清单</button>
+  <button data-s="s-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>一起记</button>
+  <button data-s="s-days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>日子</button>
+</nav>
+</div>
+
+<script>
+  const root = document.getElementById('root');
+  const setTheme = t => { root.className = t; document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); history.replaceState(null, '', '#' + t + (location.hash.slice(2) ? location.hash.slice(2) : '')); };
+  const setScreen = s => { document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === s)); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); scrollTo(0, 0); };
+  document.getElementById('switch').onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); };
+  document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setScreen(b.dataset.s); };
+  document.querySelectorAll('.seg').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (b) g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.querySelectorAll('.items li').forEach(li => li.onclick = () => li.classList.toggle('done'));
+  const h = location.hash.slice(1); if (/^[ABC]/.test(h)) setTheme(h[0]);
+  const sc = { home: 's-home', list: 's-list', note: 's-note', days: 's-days' }[h.slice(1)]; if (sc) setScreen(sc);
+</script>
+</body>
+</html>
