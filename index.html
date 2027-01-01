@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="A">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,350 +10,56 @@
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>小A · 测试</title>
-<style>
-  :root { --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --sub:#8e8e93; --line:#e5e5ea; --accent:#ff7a59; --ok:#34c759; --bad:#ff3b30; --warn:#ff9500; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#8e8e93; --line:#38383a; } }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-         padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px); }
-  h1 { font-size:28px; margin:8px 4px 4px; }
-  .lead { color:var(--sub); margin:0 4px 16px; font-size:14px; }
-  .card { background:var(--card); border-radius:14px; padding:14px 16px; margin-bottom:14px; }
-  .card h2 { font-size:13px; font-weight:600; color:var(--sub); margin:0 0 8px; letter-spacing:0; }
-  .row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); }
-  .row:first-of-type { border-top:0; }
-  .row .k { flex:1; }
-  .row .v { color:var(--sub); font-size:14px; text-align:right; }
-  .ok { color:var(--ok); } .bad { color:var(--bad); } .warn { color:var(--warn); }
-  .hint { font-size:13px; color:var(--sub); margin:6px 0 0; }
-  .banner { background:#fff4e5; color:#8a4b00; border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:14px; }
-  @media (prefers-color-scheme: dark) { .banner { background:#3a2a10; color:#ffcf8a; } }
-  input[type=text], input[type=password] { width:100%; font-size:17px; padding:11px 12px; border:1px solid var(--line); border-radius:10px;
-         background:var(--bg); color:var(--text); margin:6px 0 10px; }
-  button { font:inherit; font-size:16px; border:0; border-radius:10px; padding:11px 14px; background:var(--accent); color:#fff; width:100%; margin-top:8px; }
-  button.sec { background:var(--bg); color:var(--accent); }
-  button:disabled { opacity:.5; }
-  .items .row { cursor:pointer; user-select:none; }
-  .box { width:24px; height:24px; border-radius:50%; border:2px solid var(--line); flex:none; display:grid; place-items:center; color:#fff; font-size:14px; }
-  .on .box { background:var(--ok); border-color:var(--ok); }
-  .on .name { color:var(--sub); text-decoration:line-through; }
-  .meta { font-size:12px; color:var(--sub); }
-  .toast { position:fixed; left:16px; right:16px; bottom:calc(env(safe-area-inset-bottom) + 16px); background:rgba(28,28,30,.92); color:#fff;
-           border-radius:12px; padding:12px 14px; font-size:15px; opacity:0; transition:opacity .25s; pointer-events:none; }
-  .toast.show { opacity:1; }
-  .foot { text-align:center; color:var(--sub); font-size:12px; margin-top:8px; }
-  .foot a { color:var(--sub); }
-  .hidden { display:none; }
-</style>
+<link rel="stylesheet" href="css/app.css?v=1.0">
+<title>小A</title>
 </head>
 <body>
-<h1>小A</h1>
-<p class="lead">第 0 步测试：看两部手机能不能稳定打开、收到推送、互相看到对方的修改。</p>
-
 <div id="notStandalone" class="banner hidden">
-  请先把这个页面<b>添加到主屏幕</b>：点 Safari 底部的分享按钮 → 「添加到主屏幕」，然后<b>从主屏幕的图标打开</b>再输入密码。
-  在 Safari 里输入的密码不会带到主屏幕图标里，推送也只有从图标打开才能用。
+  先把这个页面<b>添加到主屏幕</b>：点 Safari 底部的分享按钮 → 「添加到主屏幕」，然后<b>从主屏幕的图标打开</b>。
+  在 Safari 里登录的不会带到图标里，推送也只有从图标打开才能用。
 </div>
 
-<section id="setup" class="card hidden">
-  <h2>开始</h2>
-  <label>密码</label>
-  <input id="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="康恩给你的那串">
-  <label>你的称呼</label>
-  <input id="nm" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="对方看到的名字">
-  <div id="tkBox" class="hidden">
-    <label>第一次设置：粘贴 token</label>
-    <input id="tk" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="github_pat_ 开头的那串">
-    <p class="hint">只有第一次要填。它会用密码加密后交给康恩那边的 Claude 放到网页上，之后两个人都只输密码。</p>
+<section id="setup" class="setup hidden">
+  <h1>小A</h1>
+  <p class="lead">两个人的小空间：清单、一起记、日子、每天一道默契题。</p>
+  <div class="card">
+    <label>密码</label>
+    <input id="pw" class="in" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="对方告诉你的那串">
+    <label>你的称呼</label>
+    <input id="nm" class="in" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="对方看到的名字">
+    <div id="tkBox" class="hidden"><label>第一次设置：粘贴 token</label>
+      <input id="tk" class="in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="github_pat_ 开头的那串"></div>
+    <button id="go" class="btn wide">开始</button>
+    <p id="setupMsg" class="hint2"></p>
   </div>
-  <button id="go">开始</button>
-  <p id="setupMsg" class="hint"></p>
 </section>
 
-<div id="main" class="hidden">
-  <section class="card">
-    <h2>环境检查</h2>
-    <div class="row"><span class="k">从主屏幕图标打开</span><span class="v" id="cStand"></span></div>
-    <div class="row"><span class="k">系统</span><span class="v" id="cOS"></span></div>
-    <div class="row"><span class="k">通知</span><span class="v" id="cPerm"></span></div>
-    <div class="row"><span class="k">数据连接（GitHub 接口）</span><span class="v" id="cApi">—</span></div>
-    <div class="row"><span class="k">网页连接（github.io）</span><span class="v" id="cSite">—</span></div>
-  </section>
+<section id="who" class="setup hidden">
+  <h1>你是哪一位？</h1>
+  <p class="lead">这台手机还没认过人。</p>
+  <div class="card"><div id="whoList"></div>
+    <div id="whoNew"><label>都不是，我是新来的</label><input id="whoName" class="in" maxlength="8" placeholder="你的称呼"><button id="whoGo" class="btn wide">就是我</button></div></div>
+</section>
 
-  <section class="card">
-    <h2>推送测试</h2>
-    <button id="pushOn">开启通知</button>
-    <button id="pushSelf" class="sec">给自己发一条测试通知</button>
-    <button id="poke" class="sec">戳一下对方</button>
-    <p id="pushMsg" class="hint">点完后可以锁屏等着。现在是 GitHub 代发，大约要半分钟到一分钟；正式版改成 MBP 发，会快很多。</p>
-  </section>
+<div id="netbar" class="netbar hidden"></div>
 
-  <section class="card">
-    <h2>同步测试：两人同时打开，轮流勾一勾</h2>
-    <div class="items" id="items"></div>
-    <p id="syncMsg" class="hint">—</p>
-  </section>
+<main id="app" class="hidden">
+  <section class="screen on" id="s-home"></section>
+  <section class="screen" id="s-list"></section>
+  <section class="screen" id="s-note"></section>
+  <section class="screen" id="s-days"></section>
+</main>
 
-  <section class="card">
-    <h2>测试结果</h2>
-    <div id="stats" class="meta">—</div>
-    <button id="submit" class="sec">提交测试结果</button>
-    <p id="submitMsg" class="hint">测完点一下，康恩那边的 Claude 就能看到。</p>
-  </section>
-</div>
-
-<div class="foot">测试版 t2 · <a href="#" id="reset">重新输入密码</a></div>
+<nav class="tabs hidden" id="tabs">
+  <button class="on" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20h-5v-6h-6v6H4z"/></svg>首页</button>
+  <button data-tab="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>清单</button>
+  <button data-tab="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>一起记</button>
+  <button data-tab="days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>日子</button>
+</nav>
 <div class="toast" id="toast"></div>
 
-<script>
-(() => {
-  'use strict';
-  const VER = 't2', STORE = 'duo0', ITER_LABELS = { cfg: 'duo-cfg-v1', data: 'duo-data-v1' };
-  const ITEMS = ['牛奶', '鸡蛋', '面包', '水果', '纸巾'];
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const b64e = u8 => { let s = ''; for (const x of u8) s += String.fromCharCode(x); return btoa(s); };
-  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  const u8url = s => b64d(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4));
-  const norm = pw => pw.toLowerCase().replace(/[\s\-—_·.]/g, '');
-  const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
-  const stamp = () => new Date().toISOString().replace(/[:.]/g, '-');
-  const secs = ms => (ms / 1000).toFixed(1);
-  const med = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-  const pct = (a, p) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
-  const ago = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} 秒前` : s < 3600 ? `${Math.round(s / 60)} 分钟前` : new Date(t).toLocaleString('zh-CN', { hour12: false }); };
-  let toastT; const toast = m => { const el = $('toast'); el.textContent = m; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 3500); };
-
-  let S = null; try { S = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
-  let dataKey = null;
-
-  // ---------- 加密 ----------
-  async function master(pw, salt, iter) {
-    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(pw)), 'PBKDF2', false, ['deriveBits']);
-    return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: b64d(salt), iterations: iter, hash: 'SHA-256' }, base, 256));
-  }
-  async function sub(raw, label) {
-    const k = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-    return new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(label)));
-  }
-  async function enc(raw, obj) {
-    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
-    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
-    return { v: 1, iv: b64e(iv), ct: b64e(ct) };
-  }
-  async function dec(raw, box) {
-    const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(box.iv) }, key, b64d(box.ct))));
-  }
-
-  // ---------- GitHub ----------
-  const api = p => `https://api.github.com/repos/${S.repo}/contents/${p}`;
-  const hdr = extra => Object.assign({ Authorization: 'Bearer ' + S.token, Accept: 'application/vnd.github+json' }, extra || {});
-  const stat = { api: { n: 0, fail: 0, ms: [] }, site: { n: 0, fail: 0, ms: [] }, put: { n: 0, fail: 0, ms: [] }, lat: [], rl: null, errs: [] };
-  const noteErr = (where, e) => { stat.errs.push(`${new Date().toTimeString().slice(0, 8)} ${where}: ${String(e && e.message || e).slice(0, 80)}`); if (stat.errs.length > 20) stat.errs.shift(); };
-  function rl(r) { const v = r.headers.get('X-RateLimit-Remaining'); if (v != null) stat.rl = stat.rl == null ? +v : Math.min(stat.rl, +v); }
-  async function putJSON(path, obj, sha, keepalive) {
-    const t0 = performance.now(), body = JSON.stringify({ message: path, content: b64e(new TextEncoder().encode(JSON.stringify(obj))), ...(sha ? { sha } : {}) });
-    try {
-      const r = await fetch(api(path), { method: 'PUT', headers: hdr({ 'Content-Type': 'application/json' }), body, keepalive: !!keepalive && body.length < 60000 });
-      rl(r); stat.put.n++;
-      if (!r.ok) { stat.put.fail++; noteErr('写入', r.status); return false; }
-      stat.put.ms.push(performance.now() - t0); return true;
-    } catch (e) { stat.put.n++; stat.put.fail++; noteErr('写入', e); return false; }
-  }
-  async function getMeta(path) {
-    const r = await fetch(api(path), { headers: hdr(), cache: 'no-store' }); rl(r);
-    return r.ok ? r.json() : null;
-  }
-  async function getRaw(path) {
-    const r = await fetch(api(path), { headers: hdr({ Accept: 'application/vnd.github.raw+json' }), cache: 'no-store' }); rl(r);
-    if (!r.ok) throw new Error('读取 ' + r.status);
-    return JSON.parse(await r.text());
-  }
-
-  // ---------- 开始 ----------
-  async function setup() {
-    const pw = $('pw').value, nm = $('nm').value.trim();
-    if (!pw || !nm) { $('setupMsg').textContent = '密码和称呼都要填。'; return; }
-    $('go').disabled = true; $('setupMsg').textContent = '正在解锁…';
-    try {
-      const cfg = await (await fetch('cfg.json?' + Date.now(), { cache: 'no-store' })).json();
-      const m = await master(pw, cfg.salt, cfg.iter), ck = await sub(m, ITER_LABELS.cfg);
-      try { await dec(ck, cfg.chk); } catch (e) { throw new Error('密码不对，再检查一下。'); }
-      let token, handed = false;
-      if (cfg.tok) token = (await dec(ck, cfg.tok)).token;
-      else {
-        // 第一次设置：token 由康恩粘贴，先用它往 duo-data 写一份加密的交接文件（同时验证权限），Claude 再放进 cfg.json
-        $('tkBox').classList.remove('hidden');
-        token = $('tk').value.trim();
-        if (!/^github_pat_\w{40,}$/.test(token)) throw new Error('第一次设置：请把 github_pat_ 开头的 token 粘贴到上面。');
-        S = { token, repo: cfg.repo };
-        const path = 'setup/cfg-token.json', old = await getMeta(path).catch(() => null);
-        if (!await putJSON(path, await enc(ck, { token, by: nm, at: Date.now() }), old && old.sha))
-          throw new Error('这个 token 写不进数据仓库：检查是不是只选了 duo-data，并且 Contents 是 Read and write。');
-        handed = true;
-      }
-      S = { token, repo: cfg.repo, vapid: cfg.vapid, dk: b64e(await sub(m, ITER_LABELS.data)), name: nm, dev: rand(6), at: Date.now() };
-      localStorage.setItem(STORE, JSON.stringify(S));
-      start();
-      if (handed) toast('设置好了。Claude 把它放到网页上以后，另一部手机只输密码就行。');
-    } catch (e) { S = null; $('setupMsg').textContent = e.message || String(e); $('go').disabled = false; }
-  }
-  // 还没交接 token 时，一打开就显示 token 输入框
-  async function checkCfg() {
-    try { const cfg = await (await fetch('cfg.json?' + Date.now(), { cache: 'no-store' })).json(); if (!cfg.tok) $('tkBox').classList.remove('hidden'); } catch (e) {}
-  }
-
-  // ---------- 同步测试 ----------
-  const state = {};          // item -> {on, who, dev, t}
-  const seen = new Set();
-  let etag = null, firstDone = false, lastSync = null, polling = false;
-  function render() {
-    $('items').innerHTML = ITEMS.map(it => {
-      const s = state[it], on = s && s.on;
-      const meta = s ? `${esc(s.dev === S.dev ? '我' : s.who)} ${ago(s.t)}${on ? '勾的' : '取消的'}${s.lat != null ? ` · 传过来用了 ${secs(s.lat)} 秒` : ''}` : '还没人动过';
-      return `<div class="row${on ? ' on' : ''}" data-it="${esc(it)}"><span class="box">${on ? '✓' : ''}</span><span class="k"><span class="name">${esc(it)}</span><br><span class="meta">${meta}</span></span></div>`;
-    }).join('');
-    $('syncMsg').textContent = lastSync ? `每 4 秒检查一次 · 上次 ${new Date(lastSync).toTimeString().slice(0, 8)}` : '正在连接…';
-  }
-  function apply(ev, live) {
-    if (ev.type !== 'tick' || !ITEMS.includes(ev.item)) return;
-    const cur = state[ev.item];
-    if (cur && cur.t > ev.t) return;
-    const s = { on: ev.on, who: ev.who, dev: ev.dev, t: ev.t };
-    if (live && ev.dev !== S.dev && Date.now() - ev.t < 10 * 60e3) {
-      s.lat = Date.now() - ev.t; stat.lat.push(s.lat);
-      toast(`${ev.who}${ev.on ? '勾了' : '取消了'}「${ev.item}」，传过来用了 ${secs(s.lat)} 秒`);
-    }
-    state[ev.item] = s;
-  }
-  async function poll() {
-    if (polling || document.visibilityState !== 'visible') return;
-    polling = true; const t0 = performance.now();
-    try {
-      const r = await fetch(api('events'), { headers: hdr(etag ? { 'If-None-Match': etag } : {}), cache: 'no-store' });
-      rl(r); stat.api.n++;
-      if (r.status === 304 || r.status === 404) { stat.api.ms.push(performance.now() - t0); }
-      else if (!r.ok) { stat.api.fail++; noteErr('同步', r.status); }
-      else {
-        stat.api.ms.push(performance.now() - t0);
-        etag = r.headers.get('ETag');
-        const files = (await r.json()).filter(f => f.type === 'file' && f.name.endsWith('.json') && !seen.has(f.name)).sort((a, b) => a.name < b.name ? -1 : 1);
-        for (const f of files) {
-          try { apply(await dec(dataKey, await getRaw(f.path)), firstDone); seen.add(f.name); } catch (e) { noteErr('读事件', e); }
-        }
-      }
-      firstDone = true; lastSync = Date.now();
-    } catch (e) { stat.api.n++; stat.api.fail++; noteErr('同步', e); }
-    polling = false; render(); showStats();
-  }
-  async function tick(it) {
-    const cur = state[it], ev = { type: 'tick', item: it, on: !(cur && cur.on), who: S.name, dev: S.dev, t: Date.now() };
-    const prev = cur; state[it] = { ...ev }; render();
-    const name = `${stamp()}-${S.dev}-${rand(3)}.json`;
-    const ok = await putJSON(`events/${name}`, await enc(dataKey, ev));
-    if (ok) seen.add(name); else { state[it] = prev; if (!prev) delete state[it]; render(); toast('没写进去，网络可能不通，稍后再点'); }
-    showStats();
-  }
-
-  // ---------- 推送 ----------
-  async function pushOn() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      toast(standalone() ? '这台手机不支持网页推送' : '要从主屏幕的图标打开才能开启通知'); return;
-    }
-    const perm = await Notification.requestPermission(); showEnv();
-    if (perm !== 'granted') { toast(perm === 'denied' ? '通知被拒绝了：去 设置 → 通知 → 小A 打开' : '没开启'); return; }
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8url(S.vapid) });
-      const path = `push/subs/${S.dev}.json`, old = await getMeta(path);
-      const ok = await putJSON(path, { dev: S.dev, name: S.name, sub: s.toJSON(), ua: navigator.userAgent, at: Date.now() }, old && old.sha);
-      toast(ok ? '通知已开启' : '开启了，但没登记上，再点一次'); showEnv();
-    } catch (e) { noteErr('订阅', e); toast('开启失败：' + (e.message || e)); }
-  }
-  async function sendReq(kind, to) {
-    const name = `${stamp()}-${S.dev}.json`;
-    const ok = await putJSON(`push/req/${name}`, { from: S.dev, to, kind, treq: Date.now() });
-    if (!ok) { toast('请求没发出去'); return; }
-    $('pushMsg').textContent = `${kind === 'poke' ? '戳一下' : '测试通知'}：已提交，等 GitHub 发送…`;
-    const t0 = Date.now();
-    const iv = setInterval(async () => {
-      if (Date.now() - t0 > 180e3) { clearInterval(iv); $('pushMsg').textContent = '3 分钟还没发出，可能 GitHub 在排队；稍后看看有没有收到。'; return; }
-      try {
-        const log = await getRaw(`push/log/${name}`); clearInterval(iv);
-        const okN = log.results.filter(x => x.status >= 200 && x.status < 300).length;
-        $('pushMsg').textContent = log.targets ? `GitHub 已发出（${okN}/${log.targets} 台成功，提交到发出用了 ${secs(log.tsent - log.req.treq)} 秒）。收到的话，通知里会写总共用了几秒。`
-          : (to === 'self' ? '还没登记通知：先点「开启通知」。' : '对方还没开启通知，让对方先点「开启通知」。');
-      } catch (e) { /* 还没好 */ }
-    }, 5000);
-  }
-  async function pushLog() {
-    try { const c = await caches.open('duo-log'), r = await c.match(new URL('pushlog', location.href)); return r ? await r.json() : []; } catch (e) { return []; }
-  }
-
-  // ---------- 环境和统计 ----------
-  function showEnv() {
-    $('cStand').innerHTML = standalone() ? '<span class="ok">是</span>' : '<span class="bad">否（先添加到主屏幕）</span>';
-    const ua = navigator.userAgent, os = (ua.match(/OS (\d+)_(\d+)/) || []).slice(1).join('.'), sv = (ua.match(/Version\/([\d.]+)/) || [])[1];
-    $('cOS').textContent = [os && 'iOS ' + os, sv && 'Safari ' + sv].filter(Boolean).join(' · ') || ua.slice(0, 40);
-    const p = 'Notification' in window ? Notification.permission : 'none';
-    $('cPerm').innerHTML = { granted: '<span class="ok">已开启</span>', denied: '<span class="bad">被拒绝</span>', default: '<span class="warn">还没开启</span>', none: '<span class="warn">要从图标打开</span>' }[p];
-  }
-  async function pingSite() {
-    if (document.visibilityState !== 'visible') return;
-    const t0 = performance.now();
-    try { const r = await fetch('ping.txt?' + Date.now(), { cache: 'no-store' }); stat.site.n++; if (r.ok) stat.site.ms.push(performance.now() - t0); else { stat.site.fail++; noteErr('网页', r.status); } }
-    catch (e) { stat.site.n++; stat.site.fail++; noteErr('网页', e); }
-    showStats();
-  }
-  const line = (s, label) => s.n ? `${label} ${s.n} 次，失败 ${s.fail}，一般 ${Math.round(med(s.ms) || 0)} 毫秒` : `${label} 还没测`;
-  async function showStats() {
-    const f = (s, el) => { $(el).innerHTML = !s.n ? '—' : s.fail / s.n > 0.2 ? `<span class="bad">不稳（失败 ${s.fail}/${s.n}）</span>` : `<span class="ok">正常</span> ${Math.round(med(s.ms) || 0)} ms`; };
-    f(stat.api, 'cApi'); f(stat.site, 'cSite');
-    const pl = await pushLog(), last = pl[pl.length - 1];
-    $('stats').innerHTML = [
-      line(stat.api, '检查同步'), line(stat.site, '打开网页'), line(stat.put, '写入'),
-      stat.lat.length ? `收到对方的修改 ${stat.lat.length} 次，一般 ${secs(med(stat.lat))} 秒，最慢 ${secs(Math.max(...stat.lat))} 秒` : '还没收到对方的修改',
-      pl.length ? `收到推送 ${pl.length} 条，最近一条从点按到收到 ${last.treq ? secs(last.trecv - last.treq) + ' 秒' : '—'}` : '还没收到推送',
-      stat.errs.length ? `最近的错误：${esc(stat.errs[stat.errs.length - 1])}` : ''
-    ].filter(Boolean).map(esc).join('<br>');
-  }
-  let lastSubmit = 0;
-  async function submit(quiet) {
-    const pl = await pushLog(), pick = s => ({ n: s.n, fail: s.fail, p50: med(s.ms), p90: pct(s.ms, 0.9) });
-    const res = { ver: VER, name: S.name, dev: S.dev, ua: navigator.userAgent, standalone: standalone(), perm: 'Notification' in window ? Notification.permission : 'none',
-      api: pick(stat.api), site: pick(stat.site), put: pick(stat.put), lat: stat.lat, push: pl, rl: stat.rl, errs: stat.errs, at: Date.now() };
-    const ok = await putJSON(`results/${S.dev}-${stamp()}.json`, await enc(dataKey, res), null, quiet);
-    lastSubmit = Date.now();
-    if (!quiet) $('submitMsg').textContent = ok ? '已提交，谢谢！可以继续测，测完再点一次也行。' : '没提交上，网络可能不通，稍后再点。';
-  }
-
-  // ---------- 启动 ----------
-  async function start() {
-    $('setup').classList.add('hidden'); $('main').classList.remove('hidden');
-    dataKey = b64d(S.dk);
-    showEnv(); render(); poll(); pingSite();
-    setInterval(poll, 4000); setInterval(pingSite, 30000); setInterval(render, 15000);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (!S) return;
-    if (document.visibilityState === 'visible') { showEnv(); poll(); pingSite(); }
-    else if (Date.now() - lastSubmit > 180e3 && stat.api.n > 5) submit(true);
-  });
-  $('items').addEventListener('click', e => { const r = e.target.closest('[data-it]'); if (r) tick(r.dataset.it); });
-  $('go').onclick = setup;
-  $('pushOn').onclick = pushOn;
-  $('pushSelf').onclick = () => sendReq('test', 'self');
-  $('poke').onclick = () => sendReq('poke', 'others');
-  $('submit').onclick = () => submit(false);
-  $('reset').onclick = e => { e.preventDefault(); if (confirm('清掉这台手机上的登录，重新输入密码？')) { localStorage.removeItem(STORE); location.reload(); } };
-
-  if (!standalone()) $('notStandalone').classList.remove('hidden');
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => noteErr('sw', e));
-  if (S && S.token) start(); else { $('setup').classList.remove('hidden'); checkCfg(); }
-})();
-</script>
+<script src="js/lunar.js?v=1.0"></script>
+<script src="js/core.js?v=1.0"></script>
+<script src="js/app.js?v=1.0"></script>
 </body>
 </html>
