@@ -136,6 +136,47 @@
   .C .tabs { background:rgba(255,255,255,.82); border-top:1px solid var(--line); color:#b3a9a4; }
   .C .tabs .on { color:var(--accent); }
   .C .app { } .C .screen:not(#s-home) { padding-top:0; }
+  /* ---------- 第二版预览新增 ---------- */
+  .todo li { list-style:none; display:flex; align-items:center; gap:10px; padding:8px 0; }
+  .todo li + li { border-top:1px solid var(--line); }
+  .todo .k { flex:1; font-size:15px; }
+  .btn.sm { font-size:13px; padding:6px 12px; flex:none; }
+  .btn.ghost { background:transparent !important; color:var(--accent) !important; box-shadow:inset 0 0 0 1px var(--accent); }
+  .status { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+  .status b { font-size:20px; } .status span { font-size:12px; color:var(--sub); }
+  .mine { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--sub); margin-top:12px; }
+  .pill { font-size:13px; padding:4px 10px; border-radius:999px; background:var(--bg); color:var(--text); }
+  .link { color:var(--accent); font-size:13px; }
+  .qsub { font-size:13px; color:var(--sub); margin:-4px 0 10px; }
+  .qfoot { font-size:13px; color:var(--sub); margin-top:10px; } .qfoot a { color:var(--accent); }
+  .chipsbar { display:flex; gap:8px; overflow-x:auto; margin:0 -16px 12px; padding:0 16px 2px; scrollbar-width:none; }
+  .chipsbar::-webkit-scrollbar { display:none; }
+  .chipsbar button { flex:none; font-size:14px; padding:6px 12px; border-radius:999px; display:flex; align-items:center; gap:4px; }
+  .lp { display:none; } .lp.on { display:block; }
+  .add { font-size:15px; }
+  .hint2 { font-size:13px; color:var(--sub); margin:10px 4px 0; }
+  .private { display:flex; align-items:center; gap:8px; font-size:13px; padding:10px 12px; margin-bottom:12px; color:var(--sub); }
+  .compose { display:grid; grid-template-columns:88px 1fr; gap:10px; margin-bottom:12px; }
+  .compose .pick { aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:13px; color:var(--accent); }
+  .compose .line { display:flex; align-items:center; padding:0 14px; color:var(--sub); font-size:15px; }
+  .ans { font-size:14px !important; color:var(--sub); margin-top:4px; }
+  .modal { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:flex-end; z-index:60; }
+  .modal.on { display:flex; }
+  .pane { background:var(--card); color:var(--text); width:100%; border-radius:16px 16px 0 0; padding:18px 16px calc(env(safe-area-inset-bottom) + 16px); }
+  .pane h4 { font-size:18px; margin-bottom:4px; } .pane p { font-size:14px; color:var(--sub); margin-bottom:12px; }
+  .pane .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .pane .row2 button { padding:12px 0; border-radius:10px; font-size:15px; }
+  .pane .pri { background:var(--accent); color:#fff; } .pane .sec2 { background:var(--bg); }
+  .pane .skip { width:100%; margin-top:8px; padding:8px 0; color:var(--sub); font-size:14px; }
+  .A .chipsbar button { background:#e3e3e8; } .A .chipsbar .on { background:var(--accent); color:#fff; }
+  .A .compose > div, .A .private { background:var(--card); border-radius:14px; }
+  .B .chipsbar button { border:1px solid var(--line2); border-radius:4px; } .B .chipsbar .on { background:var(--text); color:var(--card); border-color:var(--text); }
+  .B .compose > div, .B .private { background:var(--card); border:1px solid var(--line); border-radius:6px; }
+  .B .compose .pick { border-style:dashed; }
+  .B .pill { border-radius:4px; } .B .btn.sm { border-radius:4px; }
+  .C .chipsbar button { background:#f0e9e5; } .C .chipsbar .on { background:var(--accent); color:#fff; }
+  .C .compose > div, .C .private { background:var(--card); border-radius:18px; }
+  .C .pane { border-radius:22px 22px 0 0; }
 </style>
 </head>
 <body>
@@ -163,20 +204,31 @@
         <div class="chips"><span class="chip">TA 的生日 · 23 天</span><span class="chip">纪念日 · 41 天</span></div>
       </div>
       <div class="card">
-        <h3>今天的默契题</h3>
-        <div class="q">明天突然多放一天假，你最想怎么过？</div>
-        <div class="qrow"><span>你答了 · 等 TA</span><button class="btn">提醒 TA</button></div>
+        <h3>要你处理</h3>
+        <ul class="todo">
+          <li><span class="k">TA 给你出了一道题，等你猜</span><button class="btn sm">去猜</button></li>
+          <li><span class="k">今天 9:00 提醒：交房租</span><button class="btn sm ghost">知道了</button></li>
+        </ul>
       </div>
       <div class="card">
-        <h3>戳一下 TA</h3>
+        <h3>TA 现在</h3>
+        <div class="status"><b>加班中</b><span>1 小时前设的</span></div>
         <div class="pokes"><button>想你了</button><button>到家了</button><button>在忙</button><button>晚安</button></div>
+        <div class="mine">我的状态<button class="pill">回家路上</button><button class="link">改</button></div>
+      </div>
+      <div class="card">
+        <h3>今天的默契题</h3>
+        <div class="q">明天突然多放一天假，你最想怎么过？</div>
+        <p class="qsub">先答你自己的，再猜 TA 会怎么答；两人都答完一起揭晓。</p>
+        <div class="qrow"><span>你：答了也猜了 · TA：还没答</span><button class="btn">提醒 TA</button></div>
+        <div class="qfoot">本月猜中 7/9 · <a>给 TA 出一道题</a></div>
       </div>
       <div class="card">
         <h3>最近</h3>
         <ul class="feed">
           <li><span class="dot"></span>TA 勾掉了「牛奶」<span class="t">10 分钟前</span></li>
           <li><span class="dot"></span>TA 记了一条：周末的展<span class="t">2 小时前</span></li>
-          <li><span class="dot"></span>你加了提醒：交房租<span class="t">昨天</span></li>
+          <li><span class="dot"></span>你加了倒数：去日本<span class="t">昨天</span></li>
         </ul>
       </div>
     </div>
@@ -185,42 +237,98 @@
   <!-- 清单 -->
   <section class="screen" id="s-list">
     <div class="title">清单</div>
-    <div class="seg"><button class="on">购物</button><button>想去</button><button>想吃</button><button>想看</button></div>
-    <div class="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>添加到购物清单</div>
-    <div class="list">
-      <ul class="items">
+    <div class="chipsbar" id="lists">
+      <button class="on" data-l="buy">购物</button><button data-l="go">想去</button><button data-l="eat">想吃</button><button data-l="see">想看</button><button data-l="fix">要修的</button>
+      <button data-l="secret"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>悄悄记</button>
+      <button class="plus">＋ 新清单</button>
+    </div>
+
+    <div class="lp on" data-l="buy">
+      <div class="add">＋ 添加到购物</div>
+      <div class="list"><ul class="items">
         <li><span class="box"></span><span class="it">洗衣液</span><span class="who">你 · 今天</span></li>
         <li><span class="box"></span><span class="it">鸡蛋 一盒</span><span class="who">TA · 今天</span></li>
         <li><span class="box"></span><span class="it">猫砂</span><span class="who">TA · 昨天</span></li>
         <li class="done"><span class="box"></span><span class="it">牛奶</span><span class="who">TA 勾的</span></li>
-        <li class="done"><span class="box"></span><span class="it">面包</span><span class="who">你勾的</span></li>
-      </ul>
-      <div class="fold">已完成的（12）</div>
+      </ul><div class="fold">已完成的（12）</div></div>
+    </div>
+    <div class="lp" data-l="go">
+      <div class="add">＋ 添加想去的地方</div>
+      <div class="list"><ul class="items memo">
+        <li><span class="box"></span><span class="it">那个展（最后一周）</span><span class="who">TA · 今天</span></li>
+        <li><span class="box"></span><span class="it">莫干山住两晚</span><span class="who">你 · 12月20日</span></li>
+        <li class="done"><span class="box"></span><span class="it">武康路散步</span><span class="who">去过了 · 记了一条</span></li>
+      </ul></div>
+      <p class="hint2">勾掉时会问一句"要不要记一下"，拍张照、写一句，就进了「一起记」。</p>
+    </div>
+    <div class="lp" data-l="eat">
+      <div class="add">＋ 添加想吃的</div>
+      <div class="list"><ul class="items memo">
+        <li><span class="box"></span><span class="it">楼下新开的面馆</span><span class="who">你 · 昨天</span></li>
+        <li><span class="box"></span><span class="it">潮汕牛肉火锅</span><span class="who">TA · 12月26日</span></li>
+        <li class="done"><span class="box"></span><span class="it">云南菜</span><span class="who">去过了 · 记了一条</span></li>
+      </ul></div>
+    </div>
+    <div class="lp" data-l="see">
+      <div class="add">＋ 添加想看的</div>
+      <div class="list"><ul class="items memo">
+        <li><span class="box"></span><span class="it">一部新上映的电影</span><span class="who">TA · 12月30日</span></li>
+        <li><span class="box"></span><span class="it">一部老剧重温</span><span class="who">你 · 12月18日</span></li>
+      </ul></div>
+    </div>
+    <div class="lp" data-l="fix">
+      <div class="add">＋ 添加要修的</div>
+      <div class="list"><ul class="items">
+        <li><span class="box"></span><span class="it">阳台灯不亮</span><span class="who">TA · 12月29日</span></li>
+        <li><span class="box"></span><span class="it">洗衣机排水慢</span><span class="who">你 · 12月15日</span></li>
+      </ul></div>
+      <p class="hint2">清单可以自己加、改名、删掉；「购物」等四个是默认的。</p>
+    </div>
+    <div class="lp" data-l="secret">
+      <div class="private"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>只有你看得到，TA 的 App 里不会出现。</div>
+      <div class="add">＋ 悄悄记一笔</div>
+      <div class="list"><ul class="items">
+        <li><span class="box"></span><span class="it">TA 提过想要的那条围巾</span><span class="who">12月20日</span></li>
+        <li><span class="box"></span><span class="it">生日那家日料要提前一周订</span><span class="who">12月5日</span></li>
+      </ul></div>
     </div>
   </section>
 
   <!-- 一起记 -->
   <section class="screen" id="s-note">
     <div class="title">一起记</div>
-    <div class="add"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>记点什么，可以配照片</div>
+    <div class="compose">
+      <div class="pick"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>选照片</div>
+      <div class="line">一句话就够，不写也行</div>
+    </div>
     <div class="entry">
       <div class="hd"><span>TA</span><span>今天 14:20</span></div>
       <p>周末去看那个展吧，听说最后一周了。</p>
+    </div>
+    <div class="entry">
+      <div class="hd"><span>你<span class="tag">想吃 · 去过了</span></span><span>12月30日</span></div>
+      <p>云南菜，汽锅鸡很好，菌子一般。</p>
+      <div class="pics"><i style="background:linear-gradient(135deg,#efc7a1,#c9835f)"></i></div>
+    </div>
+    <div class="entry">
+      <div class="hd"><span>默契题<span class="tag">揭晓</span></span><span>12月29日</span></div>
+      <p>最想一起去的城市？</p>
+      <p class="ans">你：京都　TA：京都 · 你们都猜中了</p>
     </div>
     <div class="entry">
       <div class="hd"><span>你</span><span>12月28日</span></div>
       <p>第一次一起包饺子，形状各异，味道不错。</p>
       <div class="pics"><i style="background:linear-gradient(135deg,#f1d2b6,#d99e7e)"></i><i style="background:linear-gradient(135deg,#e7c9a0,#b98b5e)"></i><i style="background:linear-gradient(135deg,#d8b8a8,#9c6f61)"></i></div>
     </div>
-    <div class="entry">
-      <div class="hd"><span>TA</span><span>12月24日</span></div>
-      <p>平安夜，外滩人太多了，还是回家吃火锅。</p>
-    </div>
   </section>
 
   <!-- 日子 -->
   <section class="screen" id="s-days">
     <div class="title">日子</div>
+    <div class="sec">倒数</div>
+    <div class="list">
+      <div class="day"><div class="n"><b>12</b><span>天后</span></div><div class="tx">去日本<small>1月13日出发 · 两个人</small></div></div>
+    </div>
     <div class="sec">纪念日</div>
     <div class="list">
       <div class="day"><div class="n"><b>23</b><span>天后</span></div><div class="tx">TA 的生日<span class="tag">农历</span><small>正月廿四 · 今年是 1月24日</small></div></div>
@@ -232,7 +340,12 @@
       <div class="day"><div class="n"><b>4</b><span>天后</span></div><div class="tx">交房租<small>每月 5 号 9:00 · 两个人</small></div></div>
       <div class="day"><div class="n"><b>8</b><span>天后</span></div><div class="tx">体检<small>1月9日 周六 10:00 · 只提醒你</small></div></div>
     </div>
-    <div class="add" style="margin-top:12px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>加一个日子或提醒</div>
+    <div class="sec">周期</div>
+    <div class="list">
+      <div class="day"><div class="n"><b>6</b><span>天后</span></div><div class="tx">预计开始<span class="tag">预测</span><small>上次 12月10日 · 平均 28 天 · 提前 2 天提醒</small></div></div>
+    </div>
+    <p class="hint2">这一块由她开启、由她决定谁能看到；锁屏通知只写「小A 有一条提醒」。</p>
+    <div class="add" style="margin-top:12px">＋ 加倒数、纪念日或提醒</div>
   </section>
 
 </div>
@@ -243,6 +356,11 @@
   <button data-s="s-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg>一起记</button>
   <button data-s="s-days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>日子</button>
 </nav>
+<div class="modal" id="modal"><div class="pane">
+  <h4 id="mTitle">去过了！</h4><p>要不要记一下？拍张照、写一句就行，会放进「一起记」。</p>
+  <div class="row2"><button class="pri">拍照 / 选照片</button><button class="sec2">只写一句</button></div>
+  <button class="skip">先不记</button>
+</div></div>
 </div>
 
 <script>
@@ -251,8 +369,14 @@
   const setScreen = s => { document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === s)); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.s === s)); scrollTo(0, 0); };
   document.getElementById('switch').onclick = e => { const b = e.target.closest('button'); if (b) setTheme(b.dataset.t); };
   document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setScreen(b.dataset.s); };
-  document.querySelectorAll('.seg').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (b) g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-  document.querySelectorAll('.items li').forEach(li => li.onclick = () => li.classList.toggle('done'));
+    document.getElementById('lists').onclick = e => { const b = e.target.closest('button[data-l]'); if (!b) return;
+    document.querySelectorAll('#lists button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.lp').forEach(x => x.classList.toggle('on', x.dataset.l === b.dataset.l)); };
+  const modal = document.getElementById('modal');
+  document.querySelectorAll('.items li').forEach(li => li.onclick = () => {
+    const was = li.classList.contains('done'); li.classList.toggle('done');
+    if (!was && li.closest('.memo')) { document.getElementById('mTitle').textContent = `「${li.querySelector('.it').textContent}」去过了！`; modal.classList.add('on'); } });
+  modal.onclick = e => { if (e.target === modal || e.target.closest('button')) modal.classList.remove('on'); };
   const h = location.hash.slice(1); if (/^[ABC]/.test(h)) setTheme(h[0]);
   const sc = { home: 's-home', list: 's-list', note: 's-note', days: 's-days' }[h.slice(1)]; if (sc) setScreen(sc);
 </script>
