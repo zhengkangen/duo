@@ -62,6 +62,11 @@
   <input id="pw" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="康恩给你的那串">
   <label>你的称呼</label>
   <input id="nm" type="text" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="8" placeholder="对方看到的名字">
+  <div id="tkBox" class="hidden">
+    <label>第一次设置：粘贴 token</label>
+    <input id="tk" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="github_pat_ 开头的那串">
+    <p class="hint">只有第一次要填。它会用密码加密后交给康恩那边的 Claude 放到网页上，之后两个人都只输密码。</p>
+  </div>
   <button id="go">开始</button>
   <p id="setupMsg" class="hint"></p>
 </section>
@@ -98,13 +103,13 @@
   </section>
 </div>
 
-<div class="foot">测试版 t1 · <a href="#" id="reset">重新输入密码</a></div>
+<div class="foot">测试版 t2 · <a href="#" id="reset">重新输入密码</a></div>
 <div class="toast" id="toast"></div>
 
 <script>
 (() => {
   'use strict';
-  const VER = 't1', STORE = 'duo0', ITER_LABELS = { cfg: 'duo-cfg-v1', data: 'duo-data-v1' };
+  const VER = 't2', STORE = 'duo0', ITER_LABELS = { cfg: 'duo-cfg-v1', data: 'duo-data-v1' };
   const ITEMS = ['牛奶', '鸡蛋', '面包', '水果', '纸巾'];
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -175,12 +180,30 @@
     $('go').disabled = true; $('setupMsg').textContent = '正在解锁…';
     try {
       const cfg = await (await fetch('cfg.json?' + Date.now(), { cache: 'no-store' })).json();
-      const m = await master(pw, cfg.salt, cfg.iter);
-      let c; try { c = await dec(await sub(m, ITER_LABELS.cfg), cfg); } catch (e) { throw new Error('密码不对，再检查一下。'); }
-      S = { token: c.token, repo: c.repo, vapid: c.vapid, dk: b64e(await sub(m, ITER_LABELS.data)), name: nm, dev: rand(6), at: Date.now() };
+      const m = await master(pw, cfg.salt, cfg.iter), ck = await sub(m, ITER_LABELS.cfg);
+      try { await dec(ck, cfg.chk); } catch (e) { throw new Error('密码不对，再检查一下。'); }
+      let token, handed = false;
+      if (cfg.tok) token = (await dec(ck, cfg.tok)).token;
+      else {
+        // 第一次设置：token 由康恩粘贴，先用它往 duo-data 写一份加密的交接文件（同时验证权限），Claude 再放进 cfg.json
+        $('tkBox').classList.remove('hidden');
+        token = $('tk').value.trim();
+        if (!/^github_pat_\w{40,}$/.test(token)) throw new Error('第一次设置：请把 github_pat_ 开头的 token 粘贴到上面。');
+        S = { token, repo: cfg.repo };
+        const path = 'setup/cfg-token.json', old = await getMeta(path).catch(() => null);
+        if (!await putJSON(path, await enc(ck, { token, by: nm, at: Date.now() }), old && old.sha))
+          throw new Error('这个 token 写不进数据仓库：检查是不是只选了 duo-data，并且 Contents 是 Read and write。');
+        handed = true;
+      }
+      S = { token, repo: cfg.repo, vapid: cfg.vapid, dk: b64e(await sub(m, ITER_LABELS.data)), name: nm, dev: rand(6), at: Date.now() };
       localStorage.setItem(STORE, JSON.stringify(S));
       start();
-    } catch (e) { $('setupMsg').textContent = e.message || String(e); $('go').disabled = false; }
+      if (handed) toast('设置好了。Claude 把它放到网页上以后，另一部手机只输密码就行。');
+    } catch (e) { S = null; $('setupMsg').textContent = e.message || String(e); $('go').disabled = false; }
+  }
+  // 还没交接 token 时，一打开就显示 token 输入框
+  async function checkCfg() {
+    try { const cfg = await (await fetch('cfg.json?' + Date.now(), { cache: 'no-store' })).json(); if (!cfg.tok) $('tkBox').classList.remove('hidden'); } catch (e) {}
   }
 
   // ---------- 同步测试 ----------
@@ -329,7 +352,7 @@
 
   if (!standalone()) $('notStandalone').classList.remove('hidden');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => noteErr('sw', e));
-  if (S && S.token) start(); else $('setup').classList.remove('hidden');
+  if (S && S.token) start(); else { $('setup').classList.remove('hidden'); checkCfg(); }
 })();
 </script>
 </body>

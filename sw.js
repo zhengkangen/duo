@@ -1,5 +1,5 @@
 // 小A 第 0 步测试。页面本身先走网络（方便更新），断网时用缓存；cfg.json、ping.txt 不缓存。
-const CACHE = 'duo-t1';
+const CACHE = 'duo-t2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
