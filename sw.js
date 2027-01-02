@@ -1,7 +1,7 @@
 // 小A service worker：页面文件先走网络（方便更新），断网用缓存；推送内容在这里用数据钥匙解密。
-const CACHE = 'duo-v1.0.1';
+const CACHE = 'duo-v1.0.2';
 const ASSETS = ['./', './index.html', './css/app.css?v=1.0', './js/lunar.js?v=1.0', './js/core.js?v=1.0', './js/app.js?v=1.0',
-  './content/questions.json', './manifest.webmanifest', './icon-180.png?v=2', './icon-192.png?v=2', './icon-512.png?v=2'];
+  './content/questions.json', './manifest.webmanifest', './icon-180.png?v=3', './icon-192.png?v=3', './icon-512.png?v=3'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(ASSETS.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
@@ -41,7 +41,7 @@ self.addEventListener('push', e => {
     let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
     let msg = null; try { msg = d.box ? await decrypt(d.box) : (d.title ? d : null); } catch (x) {}
     const title = (msg && msg.title) || '小A', body = (msg && msg.body) || '有一条新消息，点开看';
-    await self.registration.showNotification(title, { body, tag: d.tag || d.kind || 'duo', icon: 'icon-192.png?v=2', badge: 'icon-192.png?v=2', data: { url: './' } });
+    await self.registration.showNotification(title, { body, tag: d.tag || d.kind || 'duo', icon: 'icon-192.png?v=3', badge: 'icon-192.png?v=3', data: { url: './' } });
   })());
 });
 self.addEventListener('notificationclick', e => {
