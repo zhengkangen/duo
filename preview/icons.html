@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>小A · 图标方案</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:15px/1.5 -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; background:#f2f2f7; color:#1c1c1e; padding:calc(env(safe-area-inset-top) + 16px) 16px 40px; }
+  h1 { font-size:24px; margin:4px 4px 4px; } .lead { color:#8e8e93; font-size:13px; margin:0 4px 16px; }
+  .opt { background:#fff; border-radius:14px; padding:14px 16px; margin-bottom:12px; display:flex; gap:16px; align-items:center; }
+  .big { width:96px; height:96px; border-radius:22px; overflow:hidden; flex:none; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .big svg { width:100%; height:100%; display:block; }
+  .opt h2 { font-size:17px; margin-bottom:2px; } .opt p { font-size:13px; color:#8e8e93; }
+  .screens { display:grid; grid-template-columns:1fr; gap:10px; margin:6px 0 14px; }
+  .wall { border-radius:14px; padding:18px 14px 14px; display:grid; grid-template-columns:repeat(4, 1fr); gap:16px 8px; }
+  .ic { width:60px !important; height:60px !important; border-radius:14px !important; }
+  .wall.light { background:linear-gradient(160deg, #d9e4f2, #f3e7dc); } .wall.dark { background:linear-gradient(160deg, #1d2333, #3b2f3a); }
+  .app { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:10px; }
+  .wall.dark .app { color:#fff; } .wall.light .app { color:#1c1c1e; }
+  .ic { width:52px; height:52px; border-radius:12px; overflow:hidden; } .ic svg { width:100%; height:100%; display:block; }
+  .ph { background:rgba(255,255,255,.35); } .wall.dark .ph { background:rgba(255,255,255,.12); }
+  .sec { font-size:13px; font-weight:600; color:#8e8e93; margin:16px 4px 8px; }
+</style>
+</head>
+<body>
+<h1>小A 图标方案</h1>
+<p class="lead">下面是在主屏幕上的样子（浅色、深色壁纸各一张），灰块代表别的 App。</p>
+
+<div class="sec">放在主屏幕上</div>
+<div class="screens" id="walls"></div>
+
+<div class="sec">逐个看</div>
+<div id="opts"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i1" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#F7EFE5"/>
+      <clipPath id="c1"><circle cx="420" cy="512" r="250"/></clipPath>
+      <circle cx="420" cy="512" r="250" fill="#FF7A59"/>
+      <circle cx="604" cy="512" r="250" fill="#FFB48A"/>
+      <circle cx="604" cy="512" r="250" fill="#D9473A" clip-path="url(#c1)"/>
+    </symbol>
+    <symbol id="i2" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#C2543B"/>
+      <text x="512" y="640" text-anchor="middle" font-family="Georgia, 'DejaVu Serif', 'Noto Serif', serif" font-size="600" font-style="italic" fill="#FFF6EC">a</text>
+      <circle cx="736" cy="330" r="46" fill="#FFC9A8"/>
+    </symbol>
+    <symbol id="i3" viewBox="0 0 1024 1024">
+      <defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD5B8"/><stop offset="1" stop-color="#FF8D6B"/></linearGradient></defs>
+      <rect width="1024" height="1024" fill="url(#g3)"/>
+      <path d="M512 250 L790 470 Q806 483 806 503 L806 760 Q806 790 776 790 L248 790 Q218 790 218 760 L218 503 Q218 483 234 470 Z" fill="#FFFFFF"/>
+      <circle cx="432" cy="600" r="62" fill="#FF7A59"/><circle cx="592" cy="600" r="62" fill="#C2543B"/>
+    </symbol>
+    <symbol id="i4" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#22283A"/>
+      <path d="M300 600 Q512 330 724 600" fill="none" stroke="#F2C29B" stroke-width="28" stroke-linecap="round" opacity=".55"/>
+      <circle cx="300" cy="600" r="92" fill="#FFD27A"/><circle cx="724" cy="600" r="92" fill="#FF7A6B"/>
+      <circle cx="770" cy="270" r="14" fill="#fff" opacity=".7"/><circle cx="250" cy="300" r="9" fill="#fff" opacity=".5"/><circle cx="560" cy="210" r="7" fill="#fff" opacity=".45"/>
+    </symbol>
+    <symbol id="i5" viewBox="0 0 1024 1024">
+      <rect width="1024" height="1024" fill="#FFF8F1"/>
+      <path d="M512 770 C 330 650 230 560 230 440 C 230 350 300 290 380 290 C 440 290 485 325 512 370 C 539 325 584 290 644 290 C 724 290 794 350 794 440 C 794 560 694 650 512 770 Z" fill="none" stroke="#E0553F" stroke-width="56" stroke-linejoin="round"/>
+      <circle cx="420" cy="460" r="40" fill="#E0553F"/><circle cx="604" cy="460" r="40" fill="#E0553F"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+  const OPTS = [
+    ['i1', '① 交集', '两个圆叠在一起，重合的地方颜色最深。简单、不腻，放在哪都干净。'],
+    ['i2', '② 小写 a', '陶土红底上一个斜体小写 a，右上角一个小点。像一个品牌标志，最克制。'],
+    ['i3', '③ 小窝', '一座白色小房子里两个圆点，代表两个人的家。最直白、最暖。'],
+    ['i4', '④ 两颗星', '夜空底色，两颗星被一道弧线连着。深色里很显眼，浅色壁纸上也压得住。'],
+    ['i5', '⑤ 心里两个人', '一颗线条心，里面两个圆点。最"情侣"，但也最常见。'],
+  ];
+  const ic = id => `<svg viewBox="0 0 1024 1024"><use href="#${id}"/></svg>`;
+  document.getElementById('opts').innerHTML = OPTS.map(([id, t, d]) => `<div class="opt"><div class="big">${ic(id)}</div><div><h2>${t}</h2><p>${d}</p></div></div>`).join('')
+    + `<div class="opt"><div class="big" style="background:#ddd;display:grid;place-items:center;color:#999;font-size:12px">你们的照片</div><div><h2>⑥ 用你们自己的照片</h2><p>在 App 设置里选一张照片，再添加到主屏幕，图标就是这张照片。照片只存在手机上，不上传。两个人可以各用各的。</p></div></div>`;
+  const wall = cls => `<div class="wall ${cls}">${OPTS.map(([id, t]) => `<div class="app"><div class="ic">${ic(id)}</div>${t.slice(0, 1)} 小A</div>`).join('')}${'<div class="app"><div class="ic ph"></div>　</div>'.repeat(3)}</div>`;
+  document.getElementById('walls').innerHTML = wall('light') + wall('dark');
+</script>
+</body>
+</html>
